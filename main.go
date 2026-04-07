@@ -1,10 +1,11 @@
 package main
+
 import (
 	"bytes"
 	"fmt"
 	"io"
 	"log"
-	"os"
+	"net"
 )
 func getLinesChannel(f io.ReadCloser) <-chan string{
 	out := make(chan string,1)
@@ -32,11 +33,22 @@ func getLinesChannel(f io.ReadCloser) <-chan string{
 	return out
 }
 func main(){
-	file,err := os.Open("messages.txt")
+	ln,err := net.Listen("tcp",":8080")
 	if err != nil{
 		log.Fatal(err)
 	}
-	for line := range getLinesChannel(file){
-	fmt.Printf("Read: %s\n",line)
+	for{
+		conn,err := ln.Accept()
+		if err != nil{
+			log.Print(err)
+			continue
+		}
+		lines := getLinesChannel(conn)
+		for line := range lines{
+			fmt.Printf("Read: %s\n",line)
+		}
+
+		
+
 	}
 }
